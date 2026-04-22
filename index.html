@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz interactif – Révision d’éducation musicale 4e/3e</title>
+  <meta name="description" content="Quiz audio d'éducation musicale niveau 4e/3e, autonome, sans vidéo, prêt à être intégré dans un espace de partage comme Pearltrees." />
+  <style>
+    :root {
+      --bg: #0b1220;
+      --panel: #111827;
+      --panel2: #172033;
+      --line: rgba(148,163,184,.18);
+      --txt: #eef4ff;
+      --muted: #b9c4d8;
+      --accent: #7c3aed;
+      --accent2: #06b6d4;
+      --good: #16a34a;
+      --bad: #dc2626;
+      --gold: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color: var(--txt);
+      background:
+        radial-gradient(circle at top right, rgba(124,58,237,.22), transparent 30%),
+        radial-gradient(circle at top left, rgba(6,182,212,.15), transparent 28%),
+        linear-gradient(180deg, #07111f, #0b1220 25%, #0f172a 100%);
+    }
+    .wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    .card {
+      background: rgba(17,24,39,.92);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 24px 70px rgba(0,0,0,.28);
+      backdrop-filter: blur(10px);
+    }
+    .hidden { display: none !important; }
+    h1, h2, h3 { margin: 0 0 12px; }
+    h1 { font-size: clamp(2rem, 4vw, 3.2rem); line-height: 1.08; }
+    h2 { font-size: clamp(1.35rem, 2.5vw, 2rem); }
+    h3 { font-size: 1.15rem; }
+    p { line-height: 1.65; }
+    .sub { color: var(--muted); }
+    .hero {
+      display: grid;
+      gap: 20px;
+    }
+    .badges, .works, .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .badge {
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-size: .95rem;
+      font-weight: 700;
+      background: rgba(124,58,237,.14);
+      border: 1px solid rgba(124,58,237,.35);
+      color: #efe7ff;
+    }
+    .badge.alt {
+      background: rgba(6,182,212,.12);
+      border-color: rgba(6,182,212,.28);
+      color: #d9fbff;
+    }
+    .home-grid {
+      display: grid;
+      grid-template-columns: 1.3fr .9fr;
+      gap: 18px;
+    }
+    .mini-panel {
+      background: rgba(9,15,28,.72);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+    }
+    .mini-panel ul {
+      margin: 10px 0 0 18px;
+      padding: 0;
+      color: var(--muted);
+    }
+    .works span {
+      display: inline-block;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(148,163,184,.16);
+      color: #f8fbff;
+      font-size: .94rem;
+    }
+    .btns {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    button {
+      border: none;
+      border-radius: 15px;
+      padding: 14px 18px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform .12s ease, opacity .12s ease;
+    }
+    button:hover { transform: translateY(-1px); }
+    button:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+    .primary { background: linear-gradient(135deg, var(--accent), #4f46e5); color: white; }
+    .secondary { background: #1f2937; color: white; border: 1px solid rgba(148,163,184,.25); }
+    .progress-shell {
+      width: 100%;
+      height: 14px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #0a1322;
+      border: 1px solid var(--line);
+      margin-bottom: 18px;
+    }
+    .progress-bar {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #06b6d4, #7c3aed, #22c55e);
+      transition: width .28s ease;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .question-card {
+      background: rgba(8,14,26,.8);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 20px;
+    }
+    .tag {
+      display: inline-block;
+      margin-bottom: 12px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: .9rem;
+      background: rgba(6,182,212,.12);
+      border: 1px solid rgba(6,182,212,.28);
+      color: #d7fbff;
+      font-weight: 700;
+    }
+    .prompt {
+      font-size: clamp(1.15rem, 2.2vw, 1.55rem);
+      line-height: 1.4;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+    .support {
+      color: var(--muted);
+      margin-bottom: 14px;
+      font-size: .98rem;
+    }
+    .audio-card {
+      border: 1px dashed rgba(148,163,184,.35);
+      background: rgba(17,24,39,.72);
+      border-radius: 18px;
+      padding: 14px;
+      margin: 14px 0 18px;
+    }
+    .audio-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 10px;
+    }
+    .audio-status { color: var(--muted); font-size: .95rem; }
+    .options {
+      display: grid;
+      gap: 12px;
+      margin-top: 6px;
+    }
+    .option {
+      width: 100%;
+      text-align: left;
+      padding: 16px;
+      border-radius: 18px;
+      border: 1px solid rgba(148,163,184,.2);
+      background: #0f172a;
+      color: var(--txt);
+      font-size: 1rem;
+      font-weight: 700;
+    }
+    .option:hover { background: #162134; }
+    .feedback {
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: rgba(17,24,39,.82);
+    }
+    .feedback.good { border-color: rgba(34,197,94,.4); background: rgba(20,83,45,.16); }
+    .feedback.bad { border-color: rgba(239,68,68,.4); background: rgba(127,29,29,.16); }
+    .feedback strong.title { display: block; margin-bottom: 8px; }
+    .result-head {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .result-box {
+      background: rgba(8,14,26,.82);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 18px;
+    }
+    .score-big {
+      font-size: clamp(2.6rem, 7vw, 4.6rem);
+      font-weight: 900;
+      color: white;
+      letter-spacing: -.03em;
+    }
+    .review-list, .bank {
+      display: grid;
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .review-item, .bank-item {
+      background: rgba(8,14,26,.8);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 14px;
+    }
+    .bank-item {
+      display: grid;
+      grid-template-columns: 1.1fr auto;
+      gap: 14px;
+      align-items: center;
+    }
+    .bank-item audio {
+      width: 100%;
+      max-width: 340px;
+    }
+    .pearltrees-note {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: .94rem;
+    }
+    .pill-difficulty {
+      display: inline-block;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(245,158,11,.12);
+      border: 1px solid rgba(245,158,11,.32);
+      color: #ffe7b0;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+    @media (max-width: 860px) {
+      .home-grid, .result-head, .bank-item { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 720px) {
+      .wrap { padding: 12px; }
+      .card { padding: 16px; border-radius: 18px; }
+      button { width: 100%; }
+      .audio-row button { width: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section id="screen-home" class="card hero">
+      <div class="pill-difficulty">Version plus exigeante – niveau 4e / 3e</div>
+      <div>
+        <h1>Quiz interactif – Révision d’éducation musicale</h1>
+        <p class="sub">Cette version renforce l’analyse musicale : identification par écoute, distinction entre compositeur, interprète et tradition, repères historiques, fonctions de la musique et liens avec le cinéma.</p>
+      </div>
+
+      <div class="badges">
+        <span class="badge">18 questions</span>
+        <span class="badge">9 extraits audio</span>
+        <span class="badge alt">Sans vidéo</span>
+        <span class="badge alt">Autonome</span>
+        <span class="badge alt">Compatible intégration Pearltrees</span>
+      </div>
+
+      <div class="home-grid">
+        <div class="mini-panel">
+          <h2>Ce que les élèves vont réviser</h2>
+          <div class="works" style="margin-top:10px;">
+            <span>Alors on danse</span>
+            <span>Arabesque</span>
+            <span>Ka Mate</span>
+            <span>Bella Ciao</span>
+            <span>Vol du bourdon</span>
+            <span>Baile Inolvidable</span>
+            <span>La Camisa Negra</span>
+            <span>Viniashtô-mi</span>
+            <span>Nonsense Song / Titine</span>
+          </div>
+        </div>
+
+        <div class="mini-panel">
+          <h2>Mode d’emploi</h2>
+          <ul>
+            <li>Les questions d’écoute n’affichent jamais le titre avant la réponse.</li>
+            <li>Chaque question propose une correction immédiate.</li>
+            <li>Le score final est calculé sur 20.</li>
+            <li>La banque d’écoute finale permet ensuite de revoir toutes les œuvres.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="btns">
+        <button id="startBtn" class="primary">Commencer le quiz</button>
+      </div>
+      <div class="pearltrees-note">Cette page est conçue comme un fichier HTML autonome : elle peut être déposée dans un espace de partage ou intégrée dans une page web/iframe sans dépendance vidéo.</div>
+    </section>
+
+    <section id="screen-quiz" class="card hidden">
+      <div class="topbar">
+        <div>
+          <h2 id="counter">Question 1 / 18</h2>
+          <p class="sub" id="liveScore">Score actuel : 0 bonne réponse</p>
+        </div>
+        <div class="meta-row">
+          <span class="badge">Écoute + analyse</span>
+        </div>
+      </div>
+      <div class="progress-shell"><div id="progressBar" class="progress-bar"></div></div>
+
+      <div class="question-card">
+        <div id="questionTag" class="tag">Question d’écoute</div>
+        <div id="questionPrompt" class="prompt"></div>
+        <div id="questionSupport" class="support"></div>
+
+        <div id="audioBlock" class="audio-card hidden">
+          <strong>Extrait audio</strong>
+          <div class="audio-row">
+            <button id="listenBtn" class="secondary">▶ Écouter l’extrait</button>
+            <button id="replayBtn" class="secondary">↺ Réécouter</button>
+            <span id="audioStatus" class="audio-status">Extrait prêt</span>
+          </div>
+        </div>
+
+        <div id="optionsBox" class="options"></div>
+        <div id="feedbackBox" class="feedback hidden"></div>
+      </div>
+    </section>
+
+    <section id="screen-results" class="card hidden">
+      <h2>Résultats du quiz</h2>
+      <div class="result-head">
+        <div class="result-box">
+          <div id="finalScore" class="score-big">0 / 20</div>
+          <p id="finalMessage"></p>
+        </div>
+        <div class="result-box">
+          <h3>Bilan</h3>
+          <p id="finalStats"></p>
+          <div class="btns">
+            <button id="restartBtn" class="primary">Rejouer</button>
+            <button id="homeBtn" class="secondary">Retour à l’accueil</button>
+          </div>
+        </div>
+      </div>
+
+      <h3>Correction détaillée</h3>
+      <div id="reviewList" class="review-list"></div>
+
+      <h3 style="margin-top:22px;">Banque d’écoute finale</h3>
+      <p class="sub">Ici, les titres et auteurs sont visibles volontairement pour la phase de révision après le quiz.</p>
+      <div id="audioBank" class="bank"></div>
+    </section>
+  </div>
+
+  <script>
+    const works = {
+      stromae: {
+        title: 'Alors on danse',
+        author: 'Stromae',
+        detail: 'Belgique · chanson électro / pop · repérage d’un groove régulier et répétitif',
+        audio: 'https://cdn1.genspark.ai/user-upload-image/audio_merge/results/merged_audio.0d9c9ecc.mp3'
+      },
+      coldplay: {
+        title: 'Arabesque',
+        author: 'Coldplay',
+        detail: 'Royaume-Uni · groupe de rock · couleur sonore marquée',
+        audio: 'https://cdn1.genspark.ai/user-upload-image/audio_merge/results/merged_audio.8bbe8655.mp3'
+      },
+      kamate: {
+        title: 'Ka Mate',
+        author: 'Tradition maorie',
+        detail: 'Nouvelle-Zélande · haka · voix scandée, force collective, geste et rythme',
+        audio: 'https://cdn1.genspark.ai/user-upload-image/audio_merge/results/merged_audio.7c4b29c5.mp3'
+      },
+      bellaciao: {
+        title: 'Bella Ciao',
+        author: 'Traditionnel italien',
+        detail: 'Italie · chant traditionnel · circulation entre mémoire, histoire et réinterprétations',
+        audio: 'https://cdn1.genspark.ai/user-upload-image/audio_merge/results/merged_audio.726fcf92.mp3'
+      },
+      bourdon: {
+        title: 'Vol du bourdon',
+        author: 'Nikolaï Rimski-Korsakov',
+        detail: 'Russie · pièce descriptive virtuose · rapidité et imitation du vol',
+        audio: 'https://cdn1.genspark.ai/user-upload-image/audio_merge/results/merged_audio.9d367030.mp3'
+      },
+      badbunny: {
+        title: 'Baile Inolvidable',
+        author: 'Bad Bunny',
+        detail: 'Porto Rico · chanson actuelle · identité d’artiste et repères de scène contemporaine',
+        audio: 'https://cdn1.genspark.ai/user-upload-image/audio_merge/results/merged_audio.de9c8807.mp3'
+      },
+      juanes: {
+        title: 'La Camisa Negra',
+        author: 'Juanes',
+        detail: 'Colombie · chanson latino · compositeur et interprète de référence',
+        audio: 'https://cdn1.genspark.ai/user-upload-image/audio_merge/results/merged_audio.c829eae4.mp3'
+      },
+      perruchon: {
+        title: 'Viniashtô-mi',
+        author: 'Étienne Perruchon',
+        detail: 'France · univers de Dogora · travail choral et langue imaginaire',
+        audio: 'https://cdn1.genspark.ai/user-upload-image/audio_merge/results/merged_audio.90f6d4c5.mp3'
+      },
+      titine: {
+        title: 'Nonsense Song (Titine)',
+        author: 'Léo Daniderff / Charles Chaplin',
+        detail: 'Film Les Temps modernes (1936) · musique de Léo Daniderff, paroles adaptées et chant par Chaplin',
+        audio: 'https://cdn1.genspark.ai/user-upload-image/audio_merge/results/merged_audio.befc98d1.mp3'
+      }
+    };
+
+    const questions = [
+      {
+        type: 'audio',
+        category: 'Écoute – identification',
+        prompt: 'Écoute l’extrait puis choisis le bon titre.',
+        support: 'Niveau 4e/3e : repère le caractère rythmique répétitif et dansant.',
+        audio: works.stromae.audio,
+        options: ['Alors on danse', 'Arabesque', 'Bella Ciao', 'La Camisa Negra'],
+        answer: 'Alors on danse',
+        explanation: 'Le titre est « Alors on danse ». L’extrait repose sur une pulsation stable et un motif très reconnaissable, typiques d’un titre électro-pop de Stromae.'
+      },
+      {
+        type: 'audio',
+        category: 'Écoute – identification',
+        prompt: 'Écoute l’extrait puis identifie le groupe ou l’artiste responsable de l’œuvre.',
+        support: 'Ici, on attend le nom de l’interprète ou du groupe, pas le titre.',
+        audio: works.coldplay.audio,
+        options: ['Coldplay', 'Stromae', 'Juanes', 'Bad Bunny'],
+        answer: 'Coldplay',
+        explanation: 'L’extrait correspond à « Arabesque », œuvre du groupe britannique Coldplay.'
+      },
+      {
+        type: 'audio',
+        category: 'Écoute – culture musicale',
+        prompt: 'Écoute l’extrait puis choisis la bonne désignation.',
+        support: 'Observe la dimension collective, scandée et ritualisée.',
+        audio: works.kamate.audio,
+        options: ['Une berceuse', 'Un haka', 'Un lied romantique', 'Une chanson de variété'],
+        answer: 'Un haka',
+        explanation: '« Ka Mate » est un haka, forme d’expression collective maorie mêlant voix, rythme et énergie corporelle.'
+      },
+      {
+        type: 'audio',
+        category: 'Écoute – origine',
+        prompt: 'Écoute l’extrait puis choisis le pays associé à cette chanson traditionnelle.',
+        support: 'On attend ici un repère culturel et géographique.',
+        audio: works.bellaciao.audio,
+        options: ['Italie', 'Belgique', 'France', 'Russie'],
+        answer: 'Italie',
+        explanation: '« Bella Ciao » est un chant traditionnel italien, souvent réutilisé dans des contextes historiques et politiques.'
+      },
+      {
+        type: 'audio',
+        category: 'Écoute – analyse',
+        prompt: 'Écoute l’extrait puis choisis la meilleure description.',
+        support: 'Cette question demande de relier l’effet sonore à une intention d’écriture.',
+        audio: works.bourdon.audio,
+        options: [
+          'Une pièce lente et méditative',
+          'Une pièce descriptive et virtuose imitant un déplacement rapide',
+          'Un chant traditionnel italien',
+          'Un dialogue parlé sur fond musical'
+        ],
+        answer: 'Une pièce descriptive et virtuose imitant un déplacement rapide',
+        explanation: 'Le « Vol du bourdon » est célèbre pour sa vitesse et son effet d’imitation : la musique donne l’impression d’un vol rapide et nerveux.'
+      },
+      {
+        type: 'audio',
+        category: 'Écoute – identification',
+        prompt: 'Écoute l’extrait puis choisis l’interprète principal.',
+        support: 'Le niveau demandé ici consiste à faire le lien entre un son actuel et un artiste de la scène latino mondiale.',
+        audio: works.badbunny.audio,
+        options: ['Bad Bunny', 'Juanes', 'Coldplay', 'Stromae'],
+        answer: 'Bad Bunny',
+        explanation: 'Il s’agit de « Baile Inolvidable », interprété par Bad Bunny, artiste portoricain très présent dans la musique actuelle.'
+      },
+      {
+        type: 'audio',
+        category: 'Écoute – identification',
+        prompt: 'Écoute l’extrait puis choisis le bon titre.',
+        support: 'Repère une couleur vocale et rythmique typique de la chanson latino.',
+        audio: works.juanes.audio,
+        options: ['La Camisa Negra', 'Alors on danse', 'Arabesque', 'Viniashtô-mi'],
+        answer: 'La Camisa Negra',
+        explanation: 'L’extrait correspond à « La Camisa Negra », chanson associée à Juanes.'
+      },
+      {
+        type: 'audio',
+        category: 'Écoute – identification',
+        prompt: 'Écoute l’extrait puis choisis le compositeur.',
+        support: 'Cette œuvre ne relève pas de la chanson commerciale : elle renvoie à un projet choral et imaginaire.',
+        audio: works.perruchon.audio,
+        options: ['Nikolaï Rimski-Korsakov', 'Étienne Perruchon', 'Charles Chaplin', 'Stromae'],
+        answer: 'Étienne Perruchon',
+        explanation: 'L’extrait est « Viniashtô-mi », œuvre d’Étienne Perruchon dans l’univers musical de Dogora.'
+      },
+      {
+        type: 'audio',
+        category: 'Écoute – musique et cinéma',
+        prompt: 'Écoute l’extrait puis choisis l’œuvre correspondante.',
+        support: 'Cette question demande de relier un extrait musical au cinéma des années 1930.',
+        audio: works.titine.audio,
+        options: ['Bella Ciao', 'Nonsense Song (Titine)', 'Vol du bourdon', 'Ka Mate'],
+        answer: 'Nonsense Song (Titine)',
+        explanation: 'Cet extrait correspond à « Nonsense Song », aussi appelée « Titine », entendue dans le film Les Temps modernes de Charlie Chaplin.'
+      },
+      {
+        type: 'text',
+        category: 'Analyse – repère historique',
+        prompt: 'Quelle œuvre de cette liste est directement liée au film Les Temps modernes sorti en 1936 ?',
+        support: 'On attend ici un croisement entre histoire du cinéma et culture musicale.',
+        options: ['Nonsense Song (Titine)', 'Arabesque', 'Alors on danse', 'Baile Inolvidable'],
+        answer: 'Nonsense Song (Titine)',
+        explanation: '« Nonsense Song (Titine) » appartient au film Les Temps modernes, sorti en 1936.'
+      },
+      {
+        type: 'text',
+        category: 'Analyse – auteur / interprète',
+        prompt: 'Dans « Nonsense Song (Titine) », qui est crédité pour la musique d’origine ?',
+        support: 'Attention : il faut distinguer compositeur, parolier et interprète.',
+        options: ['Léo Daniderff', 'Charles Chaplin seul', 'Stromae', 'Étienne Perruchon'],
+        answer: 'Léo Daniderff',
+        explanation: 'Pour cette chanson, la musique est attribuée à Léo Daniderff. Charles Chaplin en a adapté les paroles et l’a chantée dans le film.'
+      },
+      {
+        type: 'text',
+        category: 'Analyse – cinéma et voix',
+        prompt: 'Pourquoi « Nonsense Song (Titine) » est-elle importante dans l’histoire de Chaplin ?',
+        support: 'Réfléchis au passage du cinéma muet au cinéma parlant.',
+        options: [
+          'Parce que c’est sa première musique symphonique',
+          'Parce que le public y entend la voix de Chaplin pour la première fois dans un film',
+          'Parce que c’est un duo avec Coldplay',
+          'Parce que le film est entièrement en couleur'
+        ],
+        answer: 'Parce que le public y entend la voix de Chaplin pour la première fois dans un film',
+        explanation: 'Cette chanson est célèbre parce qu’elle marque le moment où le monde entend la voix de Chaplin dans Les Temps modernes, après des années de cinéma muet.'
+      },
+      {
+        type: 'text',
+        category: 'Analyse – tradition / création',
+        prompt: 'Quel couple regroupe deux œuvres relevant d’une tradition collective plutôt que d’un seul compositeur identifié dans la liste de base ?',
+        support: 'Il faut distinguer les œuvres traditionnelles des œuvres signées.',
+        options: [
+          'Ka Mate et Bella Ciao',
+          'Alors on danse et Arabesque',
+          'Viniashtô-mi et Vol du bourdon',
+          'La Camisa Negra et Baile Inolvidable'
+        ],
+        answer: 'Ka Mate et Bella Ciao',
+        explanation: 'Dans cette liste, « Ka Mate » et « Bella Ciao » sont abordées comme des œuvres de tradition, contrairement aux œuvres associées à un compositeur ou à un artiste précis.'
+      },
+      {
+        type: 'text',
+        category: 'Analyse – écriture musicale',
+        prompt: 'Quelle œuvre repose le plus nettement sur une écriture descriptive et virtuose ?',
+        support: 'On cherche une musique qui fait entendre une image sonore.',
+        options: ['Vol du bourdon', 'Bella Ciao', 'Ka Mate', 'Alors on danse'],
+        answer: 'Vol du bourdon',
+        explanation: 'Le « Vol du bourdon » relève d’une écriture descriptive : la musique évoque le déplacement rapide de l’insecte par la virtuosité.'
+      },
+      {
+        type: 'text',
+        category: 'Analyse – culture et fonction',
+        prompt: 'Parmi ces propositions, laquelle décrit le mieux la fonction expressive de « Ka Mate » ?',
+        support: 'On n’attend pas seulement un nom, mais une fonction culturelle.',
+        options: [
+          'Une danse de salon romantique',
+          'Une expression collective d’énergie, d’affirmation et d’identité',
+          'Une berceuse pour enfants',
+          'Un jingle publicitaire'
+        ],
+        answer: 'Une expression collective d’énergie, d’affirmation et d’identité',
+        explanation: 'Le haka n’est pas seulement une musique à écouter : c’est aussi une expression collective liée à l’affirmation, à la transmission et à l’identité culturelle.'
+      },
+      {
+        type: 'text',
+        category: 'Analyse – langage musical',
+        prompt: 'Quelle œuvre de la liste renvoie à un univers choral fondé sur une langue imaginaire ?',
+        support: 'Cette question demande un repère plus fin sur le projet du compositeur.',
+        options: ['Viniashtô-mi', 'Arabesque', 'La Camisa Negra', 'Baile Inolvidable'],
+        answer: 'Viniashtô-mi',
+        explanation: '« Viniashtô-mi » appartient à l’univers de Dogora, créé par Étienne Perruchon, où la langue utilisée n’est pas une langue nationale réelle.'
+      },
+      {
+        type: 'text',
+        category: 'Analyse – interprète / compositeur',
+        prompt: 'Quel artiste est à la fois le compositeur et l’interprète de référence de « La Camisa Negra » dans la version étudiée le plus souvent ?',
+        support: 'Il faut distinguer la version étudiée en classe et l’œuvre de référence.',
+        options: ['Juanes', 'Coldplay', 'Bad Bunny', 'Charles Chaplin'],
+        answer: 'Juanes',
+        explanation: 'La référence la plus courante pour « La Camisa Negra » est Juanes, compositeur et interprète du titre.'
+      },
+      {
+        type: 'text',
+        category: 'Analyse – chronologie',
+        prompt: 'Parmi ces œuvres, laquelle est la plus ancienne dans la liste si l’on se repère à sa présence dans un film de 1936 ?',
+        support: 'Cette question mélange chronologie et culture artistique.',
+        options: ['Nonsense Song (Titine)', 'Alors on danse', 'Arabesque', 'Baile Inolvidable'],
+        answer: 'Nonsense Song (Titine)',
+        explanation: 'Dans ce corpus, « Nonsense Song (Titine) » renvoie à Les Temps modernes, film sorti en 1936, bien avant les autres titres contemporains de la liste.'
+      },
+      {
+        type: 'text',
+        category: 'Analyse – écoute comparée',
+        prompt: 'Si l’on compare « Alors on danse » et « Vol du bourdon », quelle opposition est la plus pertinente ?',
+        support: 'On attend une réponse fondée sur la nature de l’écriture musicale.',
+        options: [
+          'Un titre à groove régulier face à une pièce virtuose très rapide',
+          'Deux chants traditionnels de même origine',
+          'Deux œuvres de cinéma muet',
+          'Deux œuvres uniquement pour chœur d’enfants'
+        ],
+        answer: 'Un titre à groove régulier face à une pièce virtuose très rapide',
+        explanation: '« Alors on danse » s’appuie sur une pulsation répétitive et stable, tandis que « Vol du bourdon » cherche l’effet de vitesse et de virtuosité.'
+      }
+    ];
+
+    const home = document.getElementById('screen-home');
+    const quiz = document.getElementById('screen-quiz');
+    const results = document.getElementById('screen-results');
+    const startBtn = document.getElementById('startBtn');
+    const restartBtn = document.getElementById('restartBtn');
+    const homeBtn = document.getElementById('homeBtn');
+    const counter = document.getElementById('counter');
+    const liveScore = document.getElementById('liveScore');
+    const progressBar = document.getElementById('progressBar');
+    const questionTag = document.getElementById('questionTag');
+    const questionPrompt = document.getElementById('questionPrompt');
+    const questionSupport = document.getElementById('questionSupport');
+    const optionsBox = document.getElementById('optionsBox');
+    const feedbackBox = document.getElementById('feedbackBox');
+    const audioBlock = document.getElementById('audioBlock');
+    const listenBtn = document.getElementById('listenBtn');
+    const replayBtn = document.getElementById('replayBtn');
+    const audioStatus = document.getElementById('audioStatus');
+    const finalScore = document.getElementById('finalScore');
+    const finalMessage = document.getElementById('finalMessage');
+    const finalStats = document.getElementById('finalStats');
+    const reviewList = document.getElementById('reviewList');
+    const audioBank = document.getElementById('audioBank');
+
+    let index = 0;
+    let score = 0;
+    let answered = false;
+    let history = [];
+    let player = null;
+    let currentAudio = null;
+
+    function show(screen) {
+      [home, quiz, results].forEach(el => el.classList.add('hidden'));
+      screen.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function stopAudio() {
+      if (player) {
+        player.pause();
+        player.currentTime = 0;
+      }
+      player = null;
+      currentAudio = null;
+      audioStatus.textContent = 'Extrait prêt';
+      listenBtn.textContent = '▶ Écouter l’extrait';
+    }
+
+    function startQuiz() {
+      index = 0;
+      score = 0;
+      answered = false;
+      history = [];
+      stopAudio();
+      renderQuestion();
+      show(quiz);
+    }
+
+    function renderQuestion() {
+      stopAudio();
+      answered = false;
+      feedbackBox.className = 'feedback hidden';
+      feedbackBox.innerHTML = '';
+
+      const q = questions[index];
+      counter.textContent = `Question ${index + 1} / ${questions.length}`;
+      liveScore.textContent = `Score actuel : ${score} bonne${score > 1 ? 's' : ''} réponse${score > 1 ? 's' : ''}`;
+      progressBar.style.width = `${(index / questions.length) * 100}%`;
+      questionTag.textContent = q.category;
+      questionPrompt.textContent = q.prompt;
+      questionSupport.textContent = q.support || '';
+
+      if (q.type === 'audio') {
+        audioBlock.classList.remove('hidden');
+      } else {
+        audioBlock.classList.add('hidden');
+      }
+
+      optionsBox.innerHTML = '';
+      q.options.forEach(option => {
+        const btn = document.createElement('button');
+        btn.className = 'option';
+        btn.textContent = option;
+        btn.addEventListener('click', () => answerQuestion(option));
+        optionsBox.appendChild(btn);
+      });
+
+      listenBtn.onclick = () => playAudio(q.audio, false);
+      replayBtn.onclick = () => playAudio(q.audio, true);
+    }
+
+    function playAudio(url, forceReplay) {
+      if (!url) return;
+      if (!player || currentAudio !== url || forceReplay) {
+        stopAudio();
+        player = new Audio(url);
+        currentAudio = url;
+        player.addEventListener('ended', () => {
+          listenBtn.textContent = '▶ Écouter l’extrait';
+          audioStatus.textContent = 'Extrait terminé';
+        });
+      }
+      if (!forceReplay && !player.paused) {
+        player.pause();
+        listenBtn.textContent = '▶ Reprendre';
+        audioStatus.textContent = 'Lecture en pause';
+        return;
+      }
+      if (forceReplay) player.currentTime = 0;
+      player.play();
+      listenBtn.textContent = '⏸ Mettre en pause';
+      audioStatus.textContent = 'Lecture en cours';
+    }
+
+    function answerQuestion(choice) {
+      if (answered) return;
+      answered = true;
+      stopAudio();
+      const q = questions[index];
+      const ok = choice === q.answer;
+      if (ok) score += 1;
+
+      history.push({
+        category: q.category,
+        prompt: q.prompt,
+        user: choice,
+        correct: q.answer,
+        explanation: q.explanation,
+        ok
+      });
+
+      [...optionsBox.children].forEach(btn => {
+        btn.disabled = true;
+        if (btn.textContent === q.answer) {
+          btn.style.background = 'rgba(20,83,45,.45)';
+          btn.style.borderColor = 'rgba(34,197,94,.55)';
+        }
+        if (btn.textContent === choice && !ok) {
+          btn.style.background = 'rgba(127,29,29,.4)';
+          btn.style.borderColor = 'rgba(239,68,68,.55)';
+        }
+      });
+
+      feedbackBox.className = `feedback ${ok ? 'good' : 'bad'}`;
+      feedbackBox.innerHTML = `
+        <strong class="title">${ok ? '✅ Bonne réponse' : '❌ Réponse incorrecte'}</strong>
+        <div><strong>Réponse attendue :</strong> ${q.answer}</div>
+        <div style="margin-top:8px;"><strong>Explication :</strong> ${q.explanation}</div>
+        <div class="btns" style="margin-top:14px;">
+          <button id="nextBtn" class="primary">${index === questions.length - 1 ? 'Voir les résultats' : 'Question suivante'}</button>
+        </div>
+      `;
+      feedbackBox.classList.remove('hidden');
+      document.getElementById('nextBtn').addEventListener('click', nextQuestion);
+      liveScore.textContent = `Score actuel : ${score} bonne${score > 1 ? 's' : ''} réponse${score > 1 ? 's' : ''}`;
+      progressBar.style.width = `${((index + 1) / questions.length) * 100}%`;
+    }
+
+    function nextQuestion() {
+      index += 1;
+      if (index >= questions.length) {
+        renderResults();
+      } else {
+        renderQuestion();
+      }
+    }
+
+    function scoreOutOf20() {
+      return Math.round((score / questions.length) * 20 * 10) / 10;
+    }
+
+    function finalAppreciation(s) {
+      if (s >= 17) return 'Excellent niveau : les repères d’écoute et d’analyse sont très bien maîtrisés.';
+      if (s >= 14) return 'Très bon travail : tu maîtrises l’essentiel et tu analyses déjà finement les œuvres.';
+      if (s >= 10) return 'Résultat solide : continue à réécouter les extraits pour renforcer les repères les plus exigeants.';
+      return 'Il reste du travail : reprends la banque d’écoute finale en te concentrant sur les différences entre tradition, chanson, œuvre descriptive et musique de film.';
+    }
+
+    function renderResults() {
+      stopAudio();
+      const s = scoreOutOf20();
+      finalScore.textContent = `${s} / 20`;
+      finalMessage.textContent = finalAppreciation(s);
+      finalStats.textContent = `Tu as obtenu ${score} bonne${score > 1 ? 's' : ''} réponse${score > 1 ? 's' : ''} sur ${questions.length}. Cette version visait un niveau 4e/3e plus analytique.`;
+
+      reviewList.innerHTML = '';
+      history.forEach((item, i) => {
+        const div = document.createElement('div');
+        div.className = 'review-item';
+        div.innerHTML = `
+          <strong>${i + 1}. ${item.ok ? '✅' : '❌'} ${item.category}</strong>
+          <div style="margin-top:8px;">${item.prompt}</div>
+          <div style="margin-top:8px;"><strong>Ta réponse :</strong> ${item.user}</div>
+          <div><strong>Bonne réponse :</strong> ${item.correct}</div>
+          <div style="margin-top:8px;color:#d4def0;">${item.explanation}</div>
+        `;
+        reviewList.appendChild(div);
+      });
+
+      audioBank.innerHTML = '';
+      Object.values(works).forEach(work => {
+        const div = document.createElement('div');
+        div.className = 'bank-item';
+        div.innerHTML = `
+          <div>
+            <strong>${work.title}</strong><br>
+            <span class="sub">${work.author}</span>
+            <div style="margin-top:6px;color:#d7e0f0;">${work.detail}</div>
+          </div>
+          <div><audio controls preload="none" src="${work.audio}"></audio></div>
+        `;
+        audioBank.appendChild(div);
+      });
+
+      show(results);
+    }
+
+    startBtn.addEventListener('click', startQuiz);
+    restartBtn.addEventListener('click', startQuiz);
+    homeBtn.addEventListener('click', () => {
+      stopAudio();
+      show(home);
+    });
+  </script>
+</body>
+</html>
+Genspark - Quiz interactif de révision en éducation musicale
+Title | Genially
